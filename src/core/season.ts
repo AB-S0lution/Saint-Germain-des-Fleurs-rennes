@@ -1,5 +1,6 @@
 // Le calendrier vivant : le mois courant pilote l'accent, la fleur du hero et les catalogues.
 import { MOIS } from '../data/months'
+import { flowerById, type Flower } from '../data/flowers'
 
 export type SaisonKey = 'renoncule' | 'pivoine' | 'hortensia' | 'dahlia' | 'ellebore'
 
@@ -43,7 +44,7 @@ export function saisonOf(m: number): SaisonKey {
 }
 
 /** Fleur vedette de chaque mois (hero et pages). */
-const VEDETTE = ['ellebore', 'anemone', 'renoncule', 'tulipe', 'pivoine', 'pivoine', 'hortensia', 'zinnia', 'dahlia', 'dahlia', 'chrysantheme', 'houx']
+const VEDETTE = ['ellebore', 'anemone', 'renoncule', 'tulipe', 'pivoine', 'pivoine', 'hortensia', 'zinnia', 'dahlia', 'dahlia', 'chrysantheme', 'ellebore']
 export const flowerOfMonth = (m: number): string => VEDETTE[m - 1]
 
 export const moisNom = (m: number): string => MOIS[m - 1]
@@ -68,3 +69,18 @@ export const SAISON_TOKENS: Record<SaisonKey, [string, string, string]> = {
 
 /** « de mars », « d’avril » : élision devant une voyelle. */
 export const deMois = (m: number): string => (/^[aeiouhéèô]/i.test(MOIS[m - 1]) ? 'd’' : 'de ') + MOIS[m - 1]
+
+
+/**
+ * Distribution du mois : les fleurs qu'on met en mouvement (hero, lisière, haie, vase).
+ * Uniquement de vraies corolles, jamais de feuillage ni de baies : c'est un fleuriste.
+ * L'hiver, les fleurs séchées de l'été (hortensia, rose, gypsophile, lavande) accompagnent l'ellébore.
+ */
+const COMPAGNES: string[][] = [
+  ['hortensia', 'rose-jardin', 'perce-neige', 'lavande'], ['narcisse', 'ellebore', 'perce-neige', 'gypsophile'], ['anemone', 'narcisse', 'tulipe', 'jacinthe'],
+  ['renoncule', 'anemone', 'narcisse', 'lilas'], ['iris', 'renoncule', 'tulipe', 'myosotis'], ['iris', 'rose-jardin', 'nigelle', 'souci'],
+  ['dahlia', 'cosmos', 'tournesol', 'agapanthe'], ['dahlia', 'cosmos', 'hortensia', 'tournesol'], ['cosmos', 'aster', 'zinnia', 'hortensia'],
+  ['chrysantheme', 'aster', 'cosmos', 'hortensia'], ['sedum', 'hortensia', 'rose-jardin', 'gypsophile'], ['hortensia', 'rose-jardin', 'gypsophile', 'lavande'],
+]
+/** La vedette puis ses quatre compagnes. */
+export const distribution = (m: number): Flower[] => [flowerOfMonth(m), ...COMPAGNES[m - 1]].map(flowerById)

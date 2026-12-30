@@ -4,7 +4,7 @@ import { photoBySlug } from '../data/photos'
 import { SITE } from '../data/site'
 
 bootPage('mentions', () => `
-${pageHead({ kicker: 'Informations légales', titre: 'Mentions légales.', lede: 'Ce site est une maquette de démonstration réalisée pour présenter une proposition de site web.' })}
+${pageHead({ fleur: 'perce-neige', titre: 'Mentions légales.', lede: 'Ce site est une maquette de démonstration réalisée pour présenter une proposition de site web.' })}
 <section class="wrap ph-top">${photoBand(['herbier', 'champ-rose', 'fleurs-bois'].map(photoBySlug), 'ph-band--slim')}</section>
 <section class="section wrap prose">
   <h2>Nature du site</h2>

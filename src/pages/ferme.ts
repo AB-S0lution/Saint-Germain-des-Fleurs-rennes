@@ -1,17 +1,17 @@
 import { bootPage } from '../core/boot'
 import { pageHead, ctaBand, monthBar, sampleNote, photoBand } from '../core/ui'
 import { photoBySlug } from '../data/photos'
-import { stats, SITE } from '../data/site'
+import { stats } from '../data/site'
 import { flowers } from '../data/flowers'
 import { plants } from '../data/plants'
-import { stemIcon } from '../core/art'
+import { stemImg } from '../core/art'
 import { euro } from '../core/dom'
 import { MOIS } from '../data/months'
 
 const reelles = flowers.filter((f) => f.citee)
 
 bootPage('ferme', ({ month }) => `
-${pageHead({ kicker: SITE.ferme.lieu, titre: 'La Ferme aux Mille Fleurs.', lede: 'Entre le moulin de Craca et Port-Lazo, cinq hectares cultivés en plein champ, un seul tunnel, aucune serre chauffée.' })}
+${pageHead({ fleur: 'anemone', titre: 'La Ferme aux Mille Fleurs.', lede: 'Entre le moulin de Craca et Port-Lazo, cinq hectares cultivés en plein champ, un seul tunnel, aucune serre chauffée.' })}
 <section class="section wrap">
   <div class="grid g-4 stats">
     ${stats.map((s) => `<div class="stat" data-reveal><p class="stat-v display">${s.valeur}</p><p class="stat-l">${s.etiquette}</p><p class="stat-d">${s.detail}</p></div>`).join('')}
@@ -21,7 +21,7 @@ ${pageHead({ kicker: SITE.ferme.lieu, titre: 'La Ferme aux Mille Fleurs.', lede:
   <div class="wrap">
     <div class="section-head"><h2 class="h2" data-split>Ce que la ferme cultive</h2><p class="lede">Ces sept fleurs sont citées dans la presse comme venant de la ferme. Leur calendrier ci-dessous est celui de la région : les cases pleines sont les mois de saison.</p></div>
     <ul class="farm-list">
-      ${reelles.map((f, i) => `<li class="farm-item" data-reveal><div class="farm-ico">${stemIcon(f, i + 3)}</div><div><h3 class="h3">${f.nom}</h3><p>${f.note}</p>${monthBar(f.mois, month)}<p class="hint">${f.mois.length > 1 ? `De ${MOIS[f.mois[0] - 1]} à ${MOIS[f.mois[f.mois.length - 1] - 1]}` : ''}. Vase : ${f.vase}.</p></div></li>`).join('')}
+      ${reelles.map((f, i) => `<li class="farm-item" data-reveal><button type="button" class="farm-ico" data-fiche="${f.id}" aria-label="Fiche : ${f.nom}">${stemImg(f, (i % 3) + 1)}</button><div><h3 class="h3">${f.nom}</h3><p>${f.note}</p>${monthBar(f.mois, month)}<p class="hint">${f.mois.length > 1 ? `De ${MOIS[f.mois[0] - 1]} à ${MOIS[f.mois[f.mois.length - 1] - 1]}` : ''}. Vase : ${f.vase}.</p></div></li>`).join('')}
     </ul>
   </div>
 </section>

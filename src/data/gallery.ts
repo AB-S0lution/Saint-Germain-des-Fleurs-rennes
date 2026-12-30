@@ -37,4 +37,10 @@ export const gallery: GalleryItem[] = [
   g('g22', 'Houx et baies pour décembre', 'cheminée', ['houx', 'cotoneaster'], 'cruche', 'paysage', 32),
   g('g23', 'Agapanthe dans un grand vase', 'table', ['agapanthe'], 'cruche', 'portrait', 33),
   g('g24', 'Sedum et dahlias roses', 'étagère', ['sedum', 'dahlia'], 'pichet', 'carre', 34),
+  g('g25', 'Ellébores et eucalyptus un soir de décembre', 'commode', ['ellebore', 'eucalyptus'], 'pichet', 'portrait', 37),
+  g('g26', 'Iris dans une bouteille de cidre', 'rebord de fenêtre', ['iris'], 'bouteille', 'portrait', 39),
+  g('g27', 'Pieds-d’alouette et roses de juin', 'table', ['rose-jardin', 'pied-alouette'], 'cruche', 'paysage', 40),
+  g('g28', 'Narcisses sur l’étagère de la cuisine', 'étagère', ['narcisse'], 'verre', 'carre', 42),
+  g('g29', 'Soucis et nigelles, retour du jardin', 'entrée', ['souci', 'nigelle'], 'bocal', 'carre', 43),
+  g('g30', 'Trois fritillaires, rien d’autre', 'cheminée', ['fritillaire'], 'bouteille', 'portrait', 45),
 ]

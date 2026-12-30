@@ -11,7 +11,7 @@ const points = [
 ]
 
 bootPage('marches', () => `
-${pageHead({ kicker: 'Où nous trouver', titre: 'La boutique, et les marchés.', lede: 'La boutique du 4 place Saint-Germain est ouverte toute la semaine sauf le lundi. Les marchés et la ferme viennent de la presse : appelez pour confirmer.' })}
+${pageHead({ fleur: 'tournesol', titre: 'La boutique, et les marchés.', lede: 'La boutique du 4 place Saint-Germain est ouverte toute la semaine sauf le lundi. Les marchés et la ferme viennent de la presse : appelez pour confirmer.' })}
 <section class="section wrap">
   <div class="grid g-3">
     <article class="place place--shop" data-reveal>

@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import Lenis from 'lenis'
 import { prefersReducedMotion } from './dom'
+import { bloomer } from './living'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 // Téléphones : la barre d'adresse qui se replie ne doit pas relancer tous les calculs (saut des épinglages).
@@ -48,13 +49,16 @@ export function initHeader(): void {
   if (bar && !prefersReducedMotion()) gsap.to(bar, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.2 } })
 }
 
-/** Révélations « pousse » : montée depuis la ligne de base, lente à l'entrée, douce à la sortie. */
+// Révélations : data-reveal (montée courte), data-reveal="clip" (dévoilé du bas vers le haut, comme une pousse),
+// data-reveal="css" (on pose seulement .is-in, le style fait le reste : haie du pied de page, seaux, cartes).
+const done = (el: HTMLElement): void => { el.dataset.revealed = '1'; el.classList.add('is-in') }
+
 /** Affiche un élément [data-reveal] sans animation (filet de sécurité). */
 function showNow(el: HTMLElement): void {
   gsap.killTweensOf(el)
   gsap.set(el, { opacity: 1, y: 0 })
   el.style.clipPath = 'none'
-  el.dataset.revealed = '1'
+  done(el)
 }
 
 export function initReveals(root: ParentNode = document): void {
@@ -81,17 +85,19 @@ export function initReveals(root: ParentNode = document): void {
   // Quand le défilement s'arrête : tout ce qui est à l'écran ou déjà dépassé apparaît (positions
   // ScrollTrigger périmées après un filtre, derniers éléments en bas de page qui n'atteignent jamais 92 %).
   let idle = 0
+  const r0 = (el: HTMLElement) => el.getBoundingClientRect().top
   const sweep = () => {
     const vh = window.innerHeight
     els.forEach((el) => {
       if (!el.isConnected) return
       // Déjà « révélé » mais resté transparent sans animation en cours (tween interrompu) : on l'affiche.
+      if (el.dataset.reveal === 'css') { if (r0(el) < vh * 0.96) done(el); return }
       if (el.dataset.revealed) { if (!gsap.isTweening(el) && Number(getComputedStyle(el).opacity) < 0.05) showNow(el); return }
       const r = el.getBoundingClientRect()
       if (!r.width && !r.height) return
       if (r.bottom < 0) showNow(el)
       else if (r.top < vh * 0.96) {
-        el.dataset.revealed = '1'
+        done(el)
         const v: gsap.TweenVars = { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out', overwrite: 'auto' }
         if (el.dataset.reveal === 'clip') { v.clipPath = 'inset(0% 0% 0% 0%)'; v.onComplete = () => { el.style.clipPath = 'none' } }
         gsap.to(el, v)
@@ -123,7 +129,8 @@ export function initReveals(root: ParentNode = document): void {
       // ceux déjà passés au-dessus de l'écran apparaissent sans attendre, et le décalage est plafonné.
       let n = 0
       batch.forEach((el) => {
-        ;(el as HTMLElement).dataset.revealed = '1'
+        done(el as HTMLElement)
+        if ((el as HTMLElement).dataset.reveal === 'css') return
         if (el.getBoundingClientRect().bottom < 0) { gsap.set(el, { opacity: 1, y: 0 }); (el as HTMLElement).style.clipPath = 'none'; return }
         const i = Math.min(n++, 5)
         const clip = (el as HTMLElement).dataset.reveal === 'clip'
@@ -147,7 +154,7 @@ export function initReveals(root: ParentNode = document): void {
 export function initOffscreenPause(root: ParentNode = document): void {
   if (!('IntersectionObserver' in window)) return
   const io = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle('is-offscreen', !en.isIntersecting)))
-  root.querySelectorAll('.hero, .marquee-sec').forEach((el) => io.observe(el))
+  root.querySelectorAll('.hero, .marquee-sec, .route, .rscene').forEach((el) => io.observe(el))
 }
 
 /** Titres découpés en lignes, révélés par un masque (SplitText). */
@@ -204,6 +211,7 @@ export function initTransitions(): void {
   const wipe = document.querySelector<HTMLElement>('.wipe')
   if (!wipe || prefersReducedMotion()) return
   gsap.set(wipe, { clipPath: PETAL_IN })
+  const open = bloomer(wipe)
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[href]')
@@ -215,6 +223,11 @@ export function initTransitions(): void {
     try { sessionStorage.setItem('sgf-t', '1') } catch { /* ignoré */ }
     window.dispatchEvent(new Event('sgf:lock'))
     gsap.set(wipe, { visibility: 'visible' })
+    // La fleur du mois s'ouvre sur le voile pendant que la page suivante se prépare.
+    const o = { p: 0 }
+    open(0)
+    gsap.to(o, { p: 1, duration: 0.7, ease: 'power2.out', onUpdate: () => open(o.p) })
+    gsap.fromTo(wipe.firstElementChild, { rotation: -50, scale: 0.6 }, { rotation: 0, scale: 1, duration: 0.7, ease: 'power3.out' })
     gsap.fromTo(wipe, { clipPath: PETAL_IN }, { clipPath: PETAL_FULL, duration: 0.62, ease: 'power3.inOut', onComplete: () => { location.href = url.href } })
   })
   window.addEventListener('pageshow', (ev) => {
@@ -235,6 +248,7 @@ export function enterTransition(): void {
   }
   gsap.set(wipe, { clipPath: PETAL_FULL, visibility: 'visible' })
   root.classList.remove('is-entering')
+  gsap.to(wipe.firstElementChild, { rotation: 24, scale: 1.12, duration: 0.85, ease: 'power2.in' })
   gsap.to(wipe, { clipPath: PETAL_OUT, duration: 0.85, delay: 0.08, ease: 'power3.inOut', onComplete: () => { gsap.set(wipe, { visibility: 'hidden' }) } })
   try { sessionStorage.removeItem('sgf-t') } catch { /* ignoré */ }
 }

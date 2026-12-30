@@ -12,11 +12,18 @@ Accueil, Notre histoire, La ferme, La route (défilement horizontal épinglé), 
 
 Vite + TypeScript + Tailwind v4 (jetons et reset), multi-pages. Bibliothèques réellement utilisées :
 
-- **gsap** (ScrollTrigger, SplitText) : tige qui pousse, route épinglée, roue des mois, titres masqués, révélations.
+- **gsap** (ScrollTrigger, SplitText, MotionPathPlugin) : tige qui pousse, route épinglée, roue des mois, titres masqués, révélations.
 - **lenis** : défilement lissé, synchronisé avec ScrollTrigger.
 - Polices locales via `@fontsource` : Fraunces (variable), Instrument Sans, IBM Plex Mono.
 
-Toute l'imagerie est du SVG original généré dans `src/core/art.ts`. Aucune photo, aucun logo de la boutique.
+Les fleurs (40 espèces), bouquets, couronnes et décors sont du SVG original : `src/core/botany.ts` dessine chaque espèce pétale par pétale, `src/core/art.ts` les assemble. Les photos sont des illustrations Unsplash, signalées comme telles ; aucune photo ni logo de la boutique.
+
+## Ce qu'on peut y faire
+
+- **Fiches fleurs** : toucher une fleur (index, ardoise, planche d'en-tête) ouvre sa fiche (mois, tenue en vase, geste, accords).
+- **Mon carnet** : le cœur garde bouquets et pièces séchées sur l'appareil (`localStorage`), puis prépare un seul mail.
+- **Composer** : recettes, « Surprenez-moi », annuler, papier et lien, mot sur la carte, lien partageable, image PNG.
+- **Trouver mon bouquet** (Occasions), **Huit jours dans un vase** et l'ardoise de la semaine (Accueil).
 
 ## Commandes
 
@@ -32,7 +39,7 @@ npm run preview      # sert dist/ sous /Saint-Germain-des-Fleurs-rennes/
 
 - `*.html` à la racine : une coquille par page (titre, méta, JSON-LD sur l'accueil et le contact).
 - `src/pages/*.ts` : un module par page (appelle `bootPage`).
-- `src/core/` : gabarit (`layout.ts`), mouvement (`motion.ts`), saison (`season.ts`), art SVG (`art.ts`), composants (`ui.ts`).
+- `src/core/` : gabarit (`layout.ts`), mouvement (`motion.ts`), saison (`season.ts`), dessin (`draw.ts`, `botany.ts`, `art.ts`, `living.ts` pour les tiges animées), composants (`ui.ts`), fenêtres et outils (`dialog.ts`, `fiche.ts`, `bouquetDialog.ts`, `carnet.ts`, `vaselife.ts`).
 - `src/data/*.ts` : données typées. `site.ts` = faits réels ; les autres = exemples (indiqué en en-tête).
 
 ## Mouvement et accessibilité

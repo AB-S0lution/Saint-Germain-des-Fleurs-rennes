@@ -6,6 +6,7 @@
 - **Lancer**: `npm run dev`; **vérifier**: `npm run typecheck && npm run build`, puis `npm run preview` (base `/Saint-Germain-des-Fleurs-rennes/`).
 - **Une page = un HTML racine + un module `src/pages/<id>.ts`** (appelle `bootPage`). Ajouter une page: créer les deux, l'entrée de `src/core/pages.ts` et celle de `vite.config.ts`.
 - **Particularités**: rendu côté client (innerHTML dans `#app`); transitions de page = voile « pétale » maison (clip-path), pas les View Transitions inter-documents (le DOM est construit en JS). `typo()` (src/core/dom.ts) met les espaces insécables: passer tout HTML par `setHTML`/`typo`. Mois forcé possible via `?mois=1..12` ou le sélecteur de la page Saisons.
+- **Fleurs**: les graphismes animés montrent de vraies fleurs, jamais du feuillage ou des baies seuls (`distribution(mois)` dans `season.ts`). `src/core/botany.ts` (une fonction par espèce, pétales `.petal[data-l]`), assemblées par `art.ts`; `living.ts` = tiges et corolles qui s'ouvrent. `pageHead({ fleur })` met la planche en tête de page. Partout: `[data-fiche]` ouvre une fiche, `[data-bouquet]` un bouquet, `[data-pin]` le carnet (`localStorage` `sgf-carnet`).
 - **Données**: `src/data/*.ts`; `site.ts`, `hours`, `press`, `stats` = réel; le reste = exemple (en-tête de fichier).
 - **Mouvement**: classe `js-motion` (script inline) active les états initiaux; reduced-motion = statique. Pas de `transition: all`.
 - **Git**: ne jamais committer ni pousser sans demande.

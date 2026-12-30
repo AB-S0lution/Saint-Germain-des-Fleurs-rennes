@@ -15,4 +15,10 @@ export const testimonials: Testimonial[] = [
   { id: 't6', texte: 'On sent qu’il y a une vraie saison derrière chaque bouquet.', auteur: 'Client·e fidèle', contexte: 'Bouquet de saison' },
   { id: 't7', texte: 'Un petit bouquet pour dire merci, emballé dans du kraft, parfait.', auteur: 'Client·e de passage', contexte: 'Petit cadeau' },
   { id: 't8', texte: 'La couronne de lavande parfume toute l’entrée.', auteur: 'Client·e fidèle', contexte: 'Couronne séchée' },
+  { id: 't9', texte: 'J’ai composé mon bouquet sur le site, puis j’ai appelé. En trois minutes, c’était réglé.', auteur: 'Client·e de passage', contexte: 'Composer à la tige' },
+  { id: 't10', texte: 'Du houx et des ellébores en décembre. Ça change des roses de Noël en plastique.', auteur: 'Client·e fidèle', contexte: 'Bouquet d’hiver' },
+  { id: 't11', texte: 'On m’a dit franchement que ce n’était pas la saison. On m’a proposé mieux.', auteur: 'Client·e fidèle', contexte: 'Conseil en boutique' },
+  { id: 't12', texte: 'Le petit papier avec les conseils d’entretien est resté sur le frigo.', auteur: 'Client·e de passage', contexte: 'Entretien' },
+  { id: 't13', texte: 'Mes dahlias ont tenu huit jours. J’ai changé l’eau, comme on m’avait dit.', auteur: 'Client·e fidèle', contexte: 'Bouquet d’automne' },
+  { id: 't14', texte: 'Un bouquet qui a l’air d’avoir été cueilli, pas fabriqué.', auteur: 'Client·e de passage', contexte: 'Bouquet du marché' },
 ]

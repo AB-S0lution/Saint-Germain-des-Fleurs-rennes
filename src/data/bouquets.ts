@@ -1,7 +1,7 @@
 // Données d'exemple : bouquets et créations. Noms, descriptions et PRIX sont des exemples
 // (prix indicatifs, non communiqués par la boutique). Aucune disponibilité réelle.
 import { r, TOUTE_ANNEE } from './months'
-import type { Couleur } from './flowers'
+import { flowerById, type Couleur } from './flowers'
 
 export type Occasion = 'anniversaire' | 'fete-des-meres' | 'naissance' | 'merci' | 'maison' | 'invite'
 
@@ -19,7 +19,8 @@ export interface Bouquet {
 }
 
 const b = (id: string, nom: string, desc: string, fleurs: string[], mois: number[], prix: number, couleur: Couleur, occasions: Occasion[], taille: 'S' | 'M' | 'L' = 'M', etat: 'frais' | 'sec' = 'frais'): Bouquet =>
-  ({ id, nom, desc, fleurs, mois, prix, couleur, occasions, etat, taille })
+  // Un bouquet frais n'est proposé que les mois où toutes ses fleurs sont de saison.
+  ({ id, nom, desc, fleurs, mois: etat === 'sec' ? mois : mois.filter((m) => fleurs.every((x) => flowerById(x).mois.includes(m))), prix, couleur, occasions, etat, taille })
 
 export const bouquets: Bouquet[] = [
   b('bouquet-du-marche', 'Le bouquet du marché', 'La base de la boutique : ce qui est le plus beau ce matin, lié à la main, sans recette fixe.', ['dahlia', 'cosmos', 'ammi', 'fougere'], r(6, 10), 25, 'rose', ['maison', 'merci'], 'M'),
@@ -58,4 +59,18 @@ export const bouquets: Bouquet[] = [
   b('seche-prairie', 'Prairie sèche', 'Un mélange d’herbes, de nigelles et d’ammi séchés.', ['nigelle', 'ammi', 'gypsophile'], TOUTE_ANNEE, 22, 'blanc', ['maison'], 'M', 'sec'),
   b('seche-grand', 'Grande gerbe séchée', 'La grande gerbe, pour un vase haut ou un coin de cheminée.', ['hortensia', 'amarante', 'physalis', 'lavande'], TOUTE_ANNEE, 58, 'rose', ['invite', 'anniversaire'], 'L', 'sec'),
   b('sur-mesure', 'Création sur mesure', 'Dites-nous la pièce, les couleurs, le budget : nous composons avec ce qui est de saison.', ['dahlia', 'cosmos', 'eucalyptus'], TOUTE_ANNEE, 60, 'vert', ['anniversaire', 'invite', 'merci'], 'L'),
+  b('nuit-de-decembre', 'Nuit de décembre', 'Houx brillant, ellébores blancs et eucalyptus : un bouquet qui sent la forêt froide.', ['houx', 'ellebore', 'eucalyptus'], r(12, 1), 36, 'rouge', ['invite', 'maison'], 'L'),
+  b('blanc-de-janvier', 'Blanc de janvier', 'Des ellébores par brassée, posés sur un lit d’eucalyptus.', ['ellebore', 'eucalyptus'], r(12, 3), 27, 'blanc', ['maison', 'naissance'], 'M'),
+  b('table-de-fete', 'Table de fête', 'Houx, lierre et baies, coupés court pour ne cacher personne à table.', ['houx', 'lierre', 'cotoneaster'], r(11, 12), 30, 'vert', ['invite'], 'M'),
+  b('lanternes', 'Lanternes', 'Physalis en grappes et feuillage gris : il sèche sans qu’on s’en occupe.', ['physalis', 'eucalyptus', 'cotoneaster'], r(10, 12), 28, 'orange', ['maison', 'merci'], 'M'),
+  b('fenetre-d-hiver', 'Fenêtre d’hiver', 'Chatons de noisetier et baies rouges, tout en branches.', ['noisetier', 'cotoneaster', 'eucalyptus'], r(1, 1), 24, 'jaune', ['maison'], 'L'),
+  b('chandeleur', 'Chandeleur', 'Les premières anémones avec les derniers ellébores.', ['anemone', 'ellebore', 'noisetier'], r(2, 2), 29, 'violet', ['merci', 'anniversaire'], 'M'),
+  b('premiers-rayons', 'Premiers rayons', 'Narcisses et anémones, jaune contre violet.', ['narcisse', 'anemone', 'eucalyptus'], r(2, 4), 23, 'jaune', ['maison', 'anniversaire'], 'M'),
+  b('novembre-cuivre', 'Novembre cuivré', 'Chrysanthèmes dorés, sedum et lanternes de physalis.', ['chrysantheme', 'sedum', 'physalis'], r(10, 11), 31, 'orange', ['invite', 'maison'], 'L'),
+  b('grand-vent', 'Grand vent', 'Asters et sedum, un peu ébouriffés, comme un jour de tempête à Port-Lazo.', ['aster', 'sedum', 'eucalyptus'], r(9, 10), 26, 'violet', ['maison', 'merci'], 'M'),
+  b('robe-d-ete', 'Robe d’été', 'Cosmos, phlox et gypsophile : beaucoup d’air entre les tiges.', ['cosmos', 'phlox', 'gypsophile'], r(7, 8), 28, 'rose', ['naissance', 'anniversaire'], 'M'),
+  b('avril-a-craca', 'Avril à Craca', 'Fritillaires, narcisses et tulipes, une cueillette de talus.', ['tulipe', 'narcisse', 'fritillaire'], r(4, 4), 25, 'jaune', ['maison'], 'M'),
+  b('saint-jean', 'La Saint-Jean', 'Digitales, nigelles et ammi, pour les soirs les plus longs.', ['digitale', 'nigelle', 'ammi'], r(6, 7), 34, 'violet', ['invite', 'anniversaire'], 'L'),
+  b('jardin-de-juin', 'Jardin de juin', 'Roses de jardin, pieds-d’alouette et lavande. On le sent avant de le voir.', ['rose-jardin', 'pied-alouette', 'lavande'], r(6, 7), 39, 'rose', ['fete-des-meres', 'anniversaire'], 'L'),
+  b('une-branche', 'Une branche', 'Une branche de houx, deux tours de raphia. Le plus petit cadeau de l’hiver.', ['houx'], r(11, 1), 7, 'rouge', ['merci', 'invite'], 'S'),
 ]

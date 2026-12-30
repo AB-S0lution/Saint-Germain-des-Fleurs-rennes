@@ -21,4 +21,8 @@ export const plants: Plant[] = [
   { id: 'feuillage-eucalyptus', nom: 'Eucalyptus (branches)', desc: 'Branches coupées pour vos propres bouquets.', type: 'feuillage', saison: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], prix: 6, entretien: 'Vase d’eau fraîche.' },
   { id: 'feuillage-fougere', nom: 'Fougères (bottes)', desc: 'Pour les bouquets verts.', type: 'feuillage', saison: [4, 5, 6, 7, 8, 9, 10], prix: 5, entretien: 'Garder au frais.' },
   { id: 'feuillage-houx', nom: 'Houx et lierre (branches)', desc: 'Pour les couronnes et les tables d’hiver.', type: 'feuillage', saison: [11, 12, 1], prix: 7, entretien: 'Ne craint pas le froid.' },
+  { id: 'ellebore-pot', nom: 'Ellébore en pot', desc: 'En fleur de décembre à mars, sur un rebord exposé au nord.', type: 'plante en pot', saison: [12, 1, 2, 3], prix: 14, entretien: 'Mi-ombre, terre fraîche, jamais d’eau au cœur.' },
+  { id: 'bulbes-muscari', nom: 'Muscaris en godet', desc: 'Trois bulbes déjà sortis, à replanter au jardin après la floraison.', type: 'plante en pot', saison: [2, 3, 4], prix: 4.5, entretien: 'Laissez jaunir les feuilles avant de couper.' },
+  { id: 'plant-courge', nom: 'Plants de potimarron', desc: 'Pour une clôture ou un tas de compost à couvrir.', type: 'plant de légume', saison: [5, 6], prix: 3, entretien: 'Soleil, paillage, un mètre entre les plants.' },
+  { id: 'lavande-pot', nom: 'Lavande en pot', desc: 'Une touffe basse pour le balcon.', type: 'plante en pot', saison: [4, 5, 6, 7], prix: 8, entretien: 'Plein soleil, très peu d’eau, taille en septembre.' },
 ]

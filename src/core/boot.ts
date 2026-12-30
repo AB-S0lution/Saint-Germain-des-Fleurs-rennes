@@ -8,6 +8,9 @@ import '@fontsource/ibm-plex-mono/500.css'
 import { setHTML, prefersReducedMotion } from './dom'
 import { applySeason, type SaisonKey } from './season'
 import { headerHTML, footerHTML, initMenu } from './layout'
+import { initCarnet } from './carnet'
+import { initFiches } from './fiche'
+import { initBouquetDialog } from './bouquetDialog'
 import * as motion from './motion'
 
 export interface Ctx {
@@ -26,6 +29,9 @@ export function bootPage(id: string, build: (ctx: { month: number; saison: Saiso
   setHTML(app, `${headerHTML(id)}<main id="contenu" tabindex="-1">${build({ month: m, saison })}</main>${footerHTML()}`)
   const main = document.getElementById('contenu') as HTMLElement
   initMenu()
+  initCarnet()
+  initFiches()
+  initBouquetDialog()
   const ctx: Ctx = { id, reduced, month: m, saison, main }
   // Signale au script de secours (dans chaque HTML) que le module a bien démarré.
   document.documentElement.classList.add('motion-ready')

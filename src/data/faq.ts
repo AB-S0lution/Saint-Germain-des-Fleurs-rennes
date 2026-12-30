@@ -22,4 +22,10 @@ export const faq: Faq[] = [
   { id: 'horaires', cat: 'boutique', q: 'Quels sont les horaires ?', a: 'Du mardi au vendredi de 10 h à 19 h, le samedi de 9 h à 19 h, le dimanche de 10 h à 13 h (dimanche à confirmer). Fermé le lundi.' },
   { id: 'acces', cat: 'boutique', q: 'Comment venir ?', a: 'Au 4 place Saint-Germain, derrière l’église Saint-Germain. La ligne B du métro s’arrête à la station Saint-Germain. L’entrée est accessible en fauteuil roulant (source : agrégateur, à vérifier).' },
   { id: 'marches', cat: 'boutique', q: 'Où trouver la ferme sur les marchés ?', a: 'Le marché des Lices (samedi) et celui de Paimpol (mardi) sont cités par la presse ; la vente à la ferme le jeudi aussi. Tout est à confirmer.' },
+  { id: 'composer', cat: 'commander', q: 'Comment fonctionne « Composer à la tige » ?', a: 'Vous choisissez des tiges de saison, un papier et un lien, puis le site prépare un message. Vous l’envoyez par mail ou vous le lisez au téléphone. Rien n’est commandé tant que la boutique n’a pas répondu.' },
+  { id: 'carnet', cat: 'commander', q: 'À quoi sert le carnet ?', a: 'À garder les bouquets qui vous plaisent. Il reste sur votre appareil, sans compte. Depuis le carnet, vous pouvez écrire un seul mail pour toute la sélection.' },
+  { id: 'carte', cat: 'commander', q: 'Peut-on joindre un petit mot ?', a: 'Le composeur permet d’écrire un mot et de le voir sur une carte. Il est ajouté à votre message. La carte elle-même est à demander à la boutique.' },
+  { id: 'animaux', cat: 'fleurs', q: 'Certaines fleurs sont-elles dangereuses pour les animaux ?', a: 'Oui. Digitale, muguet, lys, narcisse et houx sont toxiques, surtout pour les chats. Signalez vos animaux à la commande et gardez les vases hors de portée.' },
+  { id: 'secher-bouquet', cat: 'entretien', q: 'Puis-je faire sécher mon bouquet frais ?', a: 'Une partie, oui : hortensia, lavande, gypsophile, amarante, physalis et eucalyptus sèchent bien. Pivoines et tulipes perdent leurs pétales.' },
+  { id: 'chaleur', cat: 'entretien', q: 'Où poser le vase ?', a: 'Dans une pièce fraîche et claire, sans soleil direct, loin du radiateur et de la corbeille de fruits.' },
 ]

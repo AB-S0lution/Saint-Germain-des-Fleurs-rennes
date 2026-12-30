@@ -2,7 +2,7 @@ import { bootPage } from '../core/boot'
 import { pageHead, ctaBand, etiquette, photoBand } from '../core/ui'
 import { photoBySlug } from '../data/photos'
 import { routeStops } from '../data/routeStops'
-import { sceneSVG } from '../core/art'
+import { sceneSVG, vanSVG, landscapeSVG, svgUrl } from '../core/art'
 import { flowerById } from '../data/flowers'
 import { flowerOfMonth, moisNom } from '../core/season'
 import { $, $$ } from '../core/dom'
@@ -14,20 +14,23 @@ const SKY = ['#f2c9a0', '#f6e3b8', '#d8e6ea', '#f1d49b', '#8b6a8f']
 bootPage('route', ({ month }) => {
   const vedette = flowerById(flowerOfMonth(month))
   return `
-${pageHead({ kicker: 'La route', titre: 'Le voyage d’une tige.', lede: `Cinq étapes, de la côte du Goëlo à la place Saint-Germain. Faites défiler : la lumière passe de l’aube au soir. En ${moisNom(month)}, c’est ${vedette.nom.toLowerCase()} qui voyage.` })}
+${pageHead({ titre: 'Le voyage d’une tige.', lede: `Cinq étapes, de la côte du Goëlo à la place Saint-Germain. Faites défiler : la lumière passe de l’aube au soir. Fleur du voyage en ${moisNom(month)} : ${vedette.nom.toLowerCase()}.` })}
 <section class="route" id="route" aria-label="Le trajet en cinq étapes">
   <div class="route-pin">
     <div class="route-sky" aria-hidden="true">${SKY.map((c, i) => `<i data-k="${i}" style="background:linear-gradient(180deg, ${c}, color-mix(in srgb, ${c} 40%, #f3eee4))"></i>`).join('')}<b class="sun"></b></div>
-    <p class="route-hint" aria-hidden="true">Balayez les étapes →</p>
+    <img class="land land--loin" src="${svgUrl(() => landscapeSVG('loin'), 'land-l')}" alt="" draggable="false">
+    <img class="land land--pres" src="${svgUrl(() => landscapeSVG('pres'), 'land-p')}" alt="" draggable="false">
+    <p class="route-hint" aria-hidden="true">Balayez pour suivre la camionnette.</p>
     <div class="route-track" id="track">
-      <div class="route-road" aria-hidden="true"><svg id="road-svg" viewBox="0 0 5000 400" preserveAspectRatio="none"><path id="road-bg" d="" /><path id="road" d="" pathLength="1" /></svg><div class="cart" id="cart"><svg viewBox="0 0 60 70"><path d="M30 66V30" stroke="#5E6F4E" stroke-width="3"/><circle cx="30" cy="22" r="14" fill="${vedette.teintes[0]}"/><circle cx="30" cy="22" r="5" fill="${vedette.teintes[1]}"/></svg></div></div>
+      <div class="route-road" aria-hidden="true"><svg id="road-svg" viewBox="0 0 5000 400" preserveAspectRatio="none"><path id="road-sol" d="" /><path id="road-bg" d="" /><path id="road" d="" /></svg><div class="cart" id="cart">${vanSVG(vedette)}</div></div>
       ${routeStops.map((s, i) => `<article class="rpanel" data-i="${i}">
         <div class="rcard">
           <div class="rscene">${sceneSVG(s.id, vedette)}</div>
-          <p>${etiquette(s.etiquette)} ${s.aConfirmer ? etiquette('à confirmer', 'etiq--warn') : ''}</p>
-          <h2 class="h2">${s.titre}</h2>
-          <p class="rmoment">${s.lieu}, ${s.moment.toLowerCase()}</p>
-          <p>${s.texte}</p>
+          <div class="rtxt">
+            <h2 class="h2">${s.titre}</h2>
+            <p class="rmoment">${s.lieu}, ${s.moment.toLowerCase()} ${s.aConfirmer ? etiquette('à confirmer', 'etiq--warn') : ''}</p>
+            <p>${s.texte}</p>
+          </div>
         </div>
       </article>`).join('')}
     </div>
@@ -56,7 +59,9 @@ ${ctaBand()}
   const panels = $$('.rpanel')
   let total = 0
   let len = 0
-  const pts = [[0, 330], ...routeStops.map((_, i) => [(i + 0.5) * 1000, [300, 210, 280, 190, 290][i]]), [5000, 300]]
+  const pts = [[-200, 210], ...routeStops.map((_, i) => [(i + 0.5) * 1000, [196, 128, 186, 120, 190][i]]), [5200, 184]]
+  const loin = $('.land--loin')!, pres = $('.land--pres')!
+  const roues = $$<SVGGElement>('.wheel-r', cart)
 
   const build = () => {
     let d = `M${pts[0][0]} ${pts[0][1]}`
@@ -67,8 +72,8 @@ ${ctaBand()}
     }
     roadBg.setAttribute('d', d)
     road.setAttribute('d', d)
+    $('#road-sol')!.setAttribute('d', `${d}V400H-200Z`)
     len = roadBg.getTotalLength()
-    road.style.strokeDasharray = '1'
     total = track.scrollWidth
   }
   const fracAtX = (x: number) => {
@@ -87,12 +92,20 @@ ${ctaBand()}
     const pt = roadBg.getPointAtLength(len * f)
     const sx = total / 5000
     const sy = svg.getBoundingClientRect().height / 400
-    gsap.set(cart, { x: pt.x * sx - 30, y: pt.y * sy - 66 })
-    road.style.strokeDashoffset = String(1 - f)
+    // La camionnette suit la pente, ses roues tournent avec la distance parcourue, le paysage défile derrière.
+    const q = roadBg.getPointAtLength(len * f + 14)
+    const pente = (Math.atan2((q.y - pt.y) * sy, (q.x - pt.x) * sx) * 180) / Math.PI
+    const L = cart.offsetWidth
+    gsap.set(cart, { x: pt.x * sx - L / 2, y: pt.y * sy - cart.offsetHeight * 0.985, rotation: pente, transformOrigin: '50% 100%' })
+    const tour = (x / (L * 0.0765)) * 57.3
+    roues.forEach((r) => r.setAttribute('transform', `rotate(${tour.toFixed(1)})`))
+    gsap.set(loin, { x: -p * Math.max(0, loin.offsetWidth - vw) })
+    gsap.set(pres, { x: -p * Math.max(0, pres.offsetWidth - vw) })
     const k = p * 4
     skies.forEach((s, i) => gsap.set(s, { opacity: clamp(1 - Math.abs(k - i)) }))
     gsap.set(sun, { x: p * vw * 0.78, y: -Math.sin(p * Math.PI) * 70, scale: 1 + (p > 0.8 ? (p - 0.8) * 1.5 : 0), opacity: p > 0.92 ? 1 - (p - 0.92) * 8 : 1 })
-    panels.forEach((el, i) => { const near = 1 - Math.min(1, Math.abs(k - i) / 1.1); gsap.set(el, { opacity: 0.35 + 0.65 * near }) })
+    // Chaque carte arrive un peu plus vite que le paysage, puis se cale.
+    panels.forEach((el, i) => gsap.set(el.firstElementChild, { x: (i - k) * 90 }))
   }
   // Ordinateur : défilement horizontal épinglé. Téléphone et tablette tactile : panneaux à balayer
   // (scroll-snap natif), le ciel et le soleil suivent le balayage, sans épinglage fragile.

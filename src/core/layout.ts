@@ -2,9 +2,11 @@
 import { SITE, hours } from '../data/site'
 import { href, typo } from './dom'
 import { PAGES, NAV_PRIMARY, pageById } from './pages'
-import { currentMonth, flowerOfMonth, moisNom } from './season'
+import { currentMonth, flowerOfMonth, distribution, moisNom } from './season'
 import { flowerById } from '../data/flowers'
-import { markSVG } from './art'
+import { markSVG, stemImg } from './art'
+import { carnetBtn } from './carnet'
+import { corolle } from './living'
 
 export function headerHTML(active: string): string {
   const m = currentMonth()
@@ -18,6 +20,7 @@ export function headerHTML(active: string): string {
   <div class="wrap header-in">
     <a class="brand" href="${href('index.html')}" aria-label="${SITE.nom}, accueil">${markSVG()}<span class="brand-name">Saint Germain<br class="br-s"> des Fleurs</span></a>
     <nav class="nav-inline" aria-label="Navigation principale">${links}</nav>
+    ${carnetBtn()}
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span><span class="menu-label">Menu</span></button>
   </div>
   <div class="progress" aria-hidden="true"><i></i></div>
@@ -31,9 +34,16 @@ export function headerHTML(active: string): string {
 </div>`)
 }
 
+/** La haie : les fleurs du mois poussent sur le bord du pied de page. */
+function haieHTML(): string {
+  const l = distribution(currentMonth())
+  return `<div class="haie" data-reveal="css" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<span style="--i:${(i * 7) % 16};--h:${[0.72, 1, 0.84, 0.62, 0.94, 0.7, 0.88, 0.58][i % 8]}">${stemImg(l[(i * 2 + (i >> 3)) % l.length], 1 + (i % 3))}</span>`).join('')}</div>`
+}
+
 export function footerHTML(): string {
   const open = hours.filter((h) => h.ouvert)
   return typo(`
+${haieHTML()}
 <footer class="site-footer">
   <div class="wrap">
     <p class="foot-big" aria-hidden="true">Saint Germain<br>des Fleurs</p>
@@ -60,7 +70,7 @@ export function footerHTML(): string {
     <p class="foot-demo">Maquette de démonstration, non officielle : catalogue, prix, articles et témoignages sont des exemples. Les faits de la boutique (adresse, téléphone, horaires, histoire) viennent de sources publiques.</p>
   </div>
 </footer>
-<div class="wipe" aria-hidden="true"></div>`)
+<div class="wipe" aria-hidden="true">${corolle(flowerById(flowerOfMonth(currentMonth())), 50, 5)}</div>`)
 }
 
 export function initMenu(): void {

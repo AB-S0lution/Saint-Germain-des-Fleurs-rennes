@@ -7,7 +7,7 @@ import { $, $$ } from '../core/dom'
 const cats: [string, string][] = [['tous', 'Tout'], ['commander', 'Commander'], ['fleurs', 'Les fleurs'], ['entretien', 'Entretien'], ['boutique', 'La boutique']]
 
 bootPage('faq', () => `
-${pageHead({ kicker: 'Questions fréquentes', titre: 'Commander, retirer, entretenir.', lede: 'Les réponses les plus demandées. Pour le reste, appelez la boutique.' })}
+${pageHead({ fleur: 'tulipe', titre: 'Commander, retirer, entretenir.', lede: 'Les réponses les plus demandées. Pour le reste, appelez la boutique.' })}
 <section class="wrap ph-top">${photoBand(['bouquet-vase', 'seaux-etal', 'sechees-blanches'].map(photoBySlug), 'ph-band--slim')}</section>
 <section class="section wrap">
   <div class="faq-tools">

@@ -18,7 +18,7 @@ function ouvertMaintenant(): string {
 }
 
 bootPage('contact', () => `
-${pageHead({ kicker: 'Contact et commande', titre: 'On commande par téléphone ou par mail.', lede: 'Il n’y a pas de paiement en ligne : écrivez ou appelez, nous préparons le bouquet pour le retrait en boutique.' })}
+${pageHead({ fleur: 'lavande', titre: 'On commande par téléphone ou par mail.', lede: 'Il n’y a pas de paiement en ligne : écrivez ou appelez, nous préparons le bouquet pour le retrait en boutique.' })}
 <section class="section wrap">
   <div class="contact-grid">
     <div class="contact-main" data-reveal>
@@ -28,7 +28,7 @@ ${pageHead({ kicker: 'Contact et commande', titre: 'On commande par téléphone 
       <p><a class="big-link" href="mailto:${SITE.email}">${SITE.email.replace('@', '<wbr>@')}</a></p>
       <h2 class="h3">Boutique</h2>
       <address>${SITE.adresse.rue}<br>${SITE.adresse.cp} ${SITE.adresse.ville}</address>
-      <p>${mapsLink('Ouvrir dans Google Maps')} · <a class="link" href="${SITE.instagramUrl}" target="_blank" rel="noopener">Instagram @${SITE.instagram}</a></p>
+      <p>${mapsLink('Ouvrir dans Google Maps')}<br><a class="link" href="${SITE.instagramUrl}" target="_blank" rel="noopener">Instagram @${SITE.instagram}</a></p>
       <p class="hint">Métro ligne B, station Saint-Germain. Entrée accessible en fauteuil roulant (source agrégateur, à vérifier). Évaluation sur Blooms.fr : ${ratingBlooms.note}/${ratingBlooms.sur} (${ratingBlooms.avis} notes), source non confirmée.</p>
     </div>
     <div class="contact-side">

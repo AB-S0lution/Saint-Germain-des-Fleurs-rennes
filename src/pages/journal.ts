@@ -3,13 +3,14 @@ import { pageHead, ctaBand, etiquette, sampleNote } from '../core/ui'
 import { posts } from '../data/posts'
 import { $, $$, capitalise } from '../core/dom'
 import { photoBySlug, photoImg } from '../data/photos'
+import { openDialog, closeBtn } from '../core/dialog'
 
 const cats: [string, string][] = [['tous', 'Tout'], ['saison', 'Saison'], ['entretien', 'Entretien'], ['ferme', 'Ferme'], ['sécher', 'Sécher']]
 const fmt = (d: string) => capitalise(new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))
 const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date))
 
 bootPage('journal', () => `
-${pageHead({ kicker: 'Journal', titre: 'Notes de saison.', lede: 'Ce qui fleurit, comment le garder, et ce qui se passe à la ferme.' })}
+${pageHead({ fleur: 'nigelle', titre: 'Notes de saison.', lede: 'Ce qui fleurit, comment le garder, et ce qui se passe à la ferme.' })}
 <section class="section wrap">
   ${sampleNote('Articles d’exemple, dates fictives. Photos d’illustration (Unsplash).')}
   <div class="filters" role="group" aria-label="Catégorie">${cats.map(([k, l], i) => `<button class="chip" type="button" data-cat="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>
@@ -24,7 +25,7 @@ ${pageHead({ kicker: 'Journal', titre: 'Notes de saison.', lede: 'Ce qui fleurit
     </article>`).join('')}
   </div>
 </section>
-<dialog id="dlg" aria-labelledby="dlg-t"><button class="dlg-close" type="button" aria-label="Fermer">&times;</button><div class="dlg-body" id="dlg-body"></div></dialog>
+<dialog id="dlg" aria-labelledby="dlg-t">${closeBtn}<div class="dlg-body" id="dlg-body"></div></dialog>
 ${ctaBand()}
 `, () => {
   const dlg = $<HTMLDialogElement>('#dlg')!
@@ -32,10 +33,8 @@ ${ctaBand()}
   $$('[data-post]').forEach((b) => b.addEventListener('click', () => {
     const p = posts.find((x) => x.id === b.dataset.post)!
     body.innerHTML = `<figure class="dlg-cover">${photoImg(photoBySlug(p.photo), 'photo', true)}<figcaption class="ph-label">Photo d’illustration</figcaption></figure><p class="post-meta"><span class="etiq">${p.categorie}</span> <span>${fmt(p.date)}</span></p><h2 class="h2" id="dlg-t">${p.titre}</h2>${p.corps.map((t) => `<p>${t}</p>`).join('')}`
-    dlg.showModal()
+    openDialog(dlg)
   }))
-  $('.dlg-close', dlg)!.addEventListener('click', () => dlg.close())
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close() })
   // Grille à deux colonnes (tablette) : un dernier article seul prend toute la largeur.
   const markTail = () => {
     const all = $$('.post')

@@ -7,7 +7,7 @@ import { $$ } from '../core/dom'
 const types: [string, string][] = [['tous', 'Tout voir'], ['couronne', 'Couronnes'], ['bouquet', 'Bouquets'], ['botte', 'Bottes'], ['suspension', 'Suspensions']]
 
 bootPage('seches', () => `
-${pageHead({ kicker: 'Fleurs séchées et couronnes', titre: 'Des fleurs qui durent tout l’hiver.', lede: 'La boutique propose des bouquets et des couronnes de fleurs séchées. Les hortensias de la ferme, séchés à l’automne, en sont la vedette.' })}
+${pageHead({ fleur: 'hortensia', titre: 'Des fleurs qui durent tout l’hiver.', lede: 'La boutique propose des bouquets et des couronnes de fleurs séchées. Les hortensias de la ferme, séchés à l’automne, en sont la vedette.' })}
 <section class="section wrap">
   ${sampleNote('Pièces et prix d’exemple. Les créations réelles varient selon la saison.')}
   <div class="filters" role="group" aria-label="Type de création">${types.map(([k, l], i) => `<button class="chip" type="button" data-type="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>

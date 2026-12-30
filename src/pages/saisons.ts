@@ -1,9 +1,11 @@
 import { bootPage } from '../core/boot'
-import { pageHead, ctaBand, monthBar, etiquette, photoBand } from '../core/ui'
+import { pageHead, ctaBand, monthBar, photoBand } from '../core/ui'
+import { fiches } from '../data/fiches'
+import { bloomer, corolle } from '../core/living'
 import { photoBySlug } from '../data/photos'
 import { flowers, flowerById, type Couleur } from '../data/flowers'
 import { MOIS, MOIS_COURTS } from '../data/months'
-import { flowerHead, stemIcon } from '../core/art'
+import { plateImg } from '../core/art'
 import { currentMonth, flowerOfMonth, saisonOf, SAISON_TOKENS, setMonthOverride, realMonth, applySeason, moisNom } from '../core/season'
 import { $, $$, typo } from '../core/dom'
 import { gsap } from '../core/motion'
@@ -22,7 +24,7 @@ function sector(i: number): string {
 const COULEURS: Couleur[] = ['blanc', 'rose', 'rouge', 'orange', 'jaune', 'bleu', 'violet', 'vert']
 
 bootPage('saisons', ({ month }) => `
-${pageHead({ kicker: 'Fleurs de saison', titre: 'Douze mois, douze bouquets.', lede: 'Ici, tout suit le calendrier. Faites défiler : la roue traverse l’année, et l’accent du site change avec le mois.' })}
+${pageHead({ fleur: 'iris', titre: 'Douze mois, douze bouquets.', lede: 'Ici, tout suit le calendrier. Faites défiler : la roue traverse l’année, et l’accent du site change avec le mois.' })}
 <section class="wheel-sec" id="wheel-sec" aria-label="Roue des mois">
   <div class="wheel-pin">
     <div class="wrap wheel-in">
@@ -32,17 +34,17 @@ ${pageHead({ kicker: 'Fleurs de saison', titre: 'Douze mois, douze bouquets.', l
             ${MOIS_COURTS.map((_, i) => `<g class="sec" data-i="${i}"><path d="${sector(i)}" style="fill:${SAISON_TOKENS[saisonOf(i + 1)][0]}"/><g transform="rotate(${i * 30}) translate(0 -155)"><text class="sec-t" text-anchor="middle" dominant-baseline="middle" data-r="${i * 30}">${MOIS_COURTS[i]}</text></g></g>`).join('')}
           </g>
           <circle r="${R_IN - 6}" class="wheel-core"/>
-          ${MOIS.map((_, i) => `<g class="bloom-m" data-i="${i}" opacity="0">${flowerHead(flowerById(flowerOfMonth(i + 1)), 92, i + 1)}</g>`).join('')}
+          <g id="wheel-bloom"></g>
           <path d="M-12 -206L12 -206L0 -190Z" class="wheel-pointer"/>
         </svg>
       </div>
       <div class="wheel-info" aria-live="polite">
-        <p class="kicker" id="w-saison">Printemps</p>
+        <p class="w-saison" id="w-saison">Printemps</p>
         <h2 class="display" id="w-mois">${moisNom(month)}</h2>
         <p class="lede" id="w-vedette"></p>
         <ul class="w-flowers" id="w-flowers"></ul>
         <div class="w-actions">
-          <button class="btn" type="button" id="w-set">Voir le site en <span id="w-set-m">${moisNom(month)}</span></button>
+          <button class="btn" type="button" id="w-set"><span>Voir le site en <span id="w-set-m">${moisNom(month)}</span></span></button>
           <button class="btn btn--ghost" type="button" id="w-reset" hidden>Revenir à ${MOIS[realMonth() - 1]}</button>
         </div>
         <p class="hint" id="w-state"></p>
@@ -56,22 +58,22 @@ ${pageHead({ kicker: 'Fleurs de saison', titre: 'Douze mois, douze bouquets.', l
   <div class="section-head"><h2 class="h2" data-split>Quatre saisons au champ</h2><p class="lede" data-reveal>Renoncules au printemps, cosmos l’été, dahlias à l’automne, fleurs séchées l’hiver.</p></div>
   ${photoBand(['champ-melange', 'champ-rose', 'dahlias-macro', 'sechees-bleu'].map(photoBySlug), 'ph-band--quad')}
 </section>
-<section class="section wrap">
-  <div class="section-head"><h2 class="h2" data-split>L’index des fleurs</h2><p class="lede" data-reveal>Quarante variétés d’exemple. Sept sont citées par la presse comme cultivées à la ferme ; les autres sont plausibles en Bretagne mais restent à confirmer.</p></div>
+<section class="section wrap" id="index">
+  <div class="section-head"><h2 class="h2" data-split>L’index des fleurs</h2><p class="lede" data-reveal>Quarante planches, avec leur fiche : touchez-en une. Sept sont citées par la presse comme cultivées à la ferme ; les autres sont plausibles en Bretagne mais restent à confirmer.</p></div>
   <div class="cat-tools">
     <div class="field"><label for="fq">Rechercher</label><input id="fq" type="search" placeholder="Pivoine, ammi…" autocomplete="off"></div>
     <div class="field"><label for="fm">Mois</label><select id="fm"><option value="0">Toute l’année</option>${MOIS.map((m, i) => `<option value="${i + 1}"${i + 1 === month ? ' selected' : ''}>${m}</option>`).join('')}</select></div>
     <div class="field"><label for="fc">Couleur</label><select id="fc"><option value="">Toutes</option>${COULEURS.map((c) => `<option>${c}</option>`).join('')}</select></div>
   </div>
   <p class="count" id="fcount" aria-live="polite"></p>
-  <div class="grid g-4" id="findex"></div>
+  <div class="herbier" id="findex"></div>
 </section>
 ${ctaBand('Composez avec ce qui est ouvert ce mois-ci.')}
 `, ({ month, reduced }) => {
   let shown = -1
   const sec = $('#wheel-sec')!
   const ring = $('#wheel-ring')!
-  const blooms = $$<SVGGElement>('.bloom-m')
+  const nid = $<SVGGElement>('#wheel-bloom')!
   const chips = $$('[data-m]')
   const start = month - 1
 
@@ -89,16 +91,29 @@ ${ctaBand('Composez avec ce qui est ouvert ce mois-ci.')}
     $('#w-saison')!.textContent = { renoncule: 'Printemps, renoncule', pivoine: 'Mai et juin, pivoine', hortensia: 'Été, hortensia', dahlia: 'Automne, dahlia', ellebore: 'Hiver, ellébore' }[sk]
     $('#w-vedette')!.innerHTML = typo(`Fleur du mois : <strong>${f.nom.toLowerCase()}</strong>. ${f.note}`)
     const list = flowers.filter((x) => x.mois.includes(m) && x.kind !== 'leaf')
-    $('#w-flowers')!.innerHTML = typo(list.slice(0, 10).map((x) => `<li>${x.nom}</li>`).join('') + (list.length > 10 ? `<li class="more-n">et ${list.length - 10} autres</li>` : ''))
+    $('#w-flowers')!.innerHTML = typo(list.slice(0, 10).map((x) => `<li><button type="button" data-fiche="${x.id}">${x.nom}</button></li>`).join('') + (list.length > 10 ? `<li class="more-n"><a href="#index">et ${list.length - 10} autres</a></li>` : ''))
     $('#w-set-m')!.textContent = MOIS[i]
     chips.forEach((c, k) => c.setAttribute('aria-pressed', String(k === i)))
-    // rotation de la roue et fondu des fleurs
+    // La roue tourne ; au centre, la fleur précédente se retire et la nouvelle s'ouvre pétale par pétale.
     const rot = -i * 30
     // svgOrigin : la roue tourne autour du centre du viewBox (sinon GSAP prend le coin de sa boîte et la roue sort du cadre).
     if (reduced) gsap.set(ring, { rotation: rot, svgOrigin: '0 0' })
     else gsap.to(ring, { rotation: rot, svgOrigin: '0 0', duration: 0.9, ease: 'power3.out', overwrite: true })
     $$<SVGTextElement>('.sec-t', ring).forEach((t) => { if (reduced) gsap.set(t, { rotation: -(Number(t.dataset.r) + rot) }); else gsap.to(t, { rotation: -(Number(t.dataset.r) + rot), duration: 0.9, ease: 'power3.out', overwrite: true, transformOrigin: 'center' }) })
-    blooms.forEach((b, k) => { if (reduced) gsap.set(b, { opacity: k === i ? 1 : 0 }); else gsap.to(b, { opacity: k === i ? 1 : 0, scale: k === i ? 1 : 0.8, rotation: k === i ? 0 : -20, duration: 0.7, ease: 'power3.out', overwrite: true, svgOrigin: '0 0' }) })
+const vieux = nid.lastElementChild
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+    g.innerHTML = corolle(f, 96, i + 1).replace('<svg ', '<svg x="-120" y="-120" width="240" height="240" ')
+    nid.append(g)
+    const ouvre = bloomer(g)
+    if (reduced) { vieux?.remove(); ouvre(1) } else {
+      while (nid.childElementCount > 2) nid.firstElementChild!.remove()
+      if (vieux) gsap.to(vieux, { opacity: 0, scale: 0.72, rotation: 40, svgOrigin: '0 0', duration: 0.35, ease: 'power2.out', overwrite: true, onComplete: () => vieux.remove() })
+      const o = { p: 0.05 }
+      ouvre(0.05)
+      gsap.set(g, { svgOrigin: '0 0' })
+      gsap.fromTo(g, { rotation: -46, scale: 0.7, opacity: 0, svgOrigin: '0 0' }, { rotation: 0, scale: 1, opacity: 1, svgOrigin: '0 0', duration: 1, ease: 'power3.out' })
+      gsap.to(o, { p: 1, duration: 1.25, ease: 'power2.out', onUpdate: () => ouvre(o.p) })
+    }
   }
   const stateText = () => {
     const over = currentMonth() !== realMonth()
@@ -125,7 +140,7 @@ ${ctaBand('Composez avec ce qui est ouvert ce mois-ci.')}
   const grid = $('#findex')!
   const render = () => {
     const list = flowers.filter((f) => (!st.m || f.mois.includes(st.m)) && (!st.c || f.couleur === st.c) && (!st.q || f.nom.toLowerCase().includes(st.q)))
-    grid.innerHTML = typo(list.map((f, i) => `<article class="fcard"><div class="fcard-ico">${stemIcon(f, i + 1)}</div><h3 class="h3">${f.nom}</h3>${monthBar(f.mois, month)}<p class="fcard-m">${f.mois.length === 12 ? 'Toute l’année' : `${MOIS_COURTS[f.mois[0] - 1]} à ${MOIS_COURTS[f.mois[f.mois.length - 1] - 1]}`}</p><p class="hint">${f.note}</p><p>${f.citee ? etiquette('citée par la presse') : etiquette('à confirmer')}</p></article>`).join('')) || '<p class="empty">Aucune fleur pour ce filtre.</p>'
+    grid.innerHTML = typo(list.map((f, i) => `<button type="button" class="fcard" data-fiche="${f.id}" style="--r:${((i * 7) % 5) - 2}"><span class="fcard-ico">${plateImg(f, 3)}</span><strong>${f.nom}</strong><i>${fiches[f.id].latin}</i>${monthBar(f.mois, month)}<span class="fcard-m">${f.mois.length === 12 ? 'Toute l’année' : `${MOIS[f.mois[0] - 1]} à ${MOIS[f.mois[f.mois.length - 1] - 1]}`}</span>${f.citee ? '<span class="fcard-m">Citée par la presse</span>' : ''}</button>`).join('')) || '<p class="empty">Aucune fleur pour ce filtre.</p>'
     $('#fcount')!.textContent = `${list.length} ${list.length > 1 ? 'variétés' : 'variété'}`
   }
   $<HTMLInputElement>('#fq')!.addEventListener('input', (e) => { st.q = (e.target as HTMLInputElement).value.trim().toLowerCase(); render() })
